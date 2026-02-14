@@ -1,0 +1,23 @@
+# env / secrets
+.env
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# venv
+.venv/
+venv/
+
+# sqlite
+*.db
+
+# ide
+.idea/
+.vscode/
+
+# alembic cache
+alembic/__pycache__/
+alembic/versions/__pycache__/
