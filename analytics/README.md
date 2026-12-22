@@ -96,3 +96,39 @@ Use the demo database for subsequent analytics.
 ```powershell
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
+
+## Stage 4: Product metrics
+
+Run the SQL reports for an explicit inclusive UTC date range:
+
+```powershell
+Get-Content -Raw analytics/sql/overview.sql | docker compose exec -T db psql -U miniapp -d miniapp_analytics_demo -v ON_ERROR_STOP=1 -v start_date=2026-09-22 -v end_date=2026-12-20
+Get-Content -Raw analytics/sql/activity.sql | docker compose exec -T db psql -U miniapp -d miniapp_analytics_demo -v ON_ERROR_STOP=1 -v start_date=2026-09-22 -v end_date=2026-12-20
+Get-Content -Raw analytics/sql/categories.sql | docker compose exec -T db psql -U miniapp -d miniapp_analytics_demo -v ON_ERROR_STOP=1 -v start_date=2026-09-22 -v end_date=2026-12-20
+```
+
+| Metric | Definition |
+|---|---|
+| DAU | Distinct identified users with at least one recorded visit on the UTC date. |
+| WAU | Distinct identified users with a visit in the trailing 7 days, including the report date. |
+| MAU | Distinct identified users with a visit in the trailing 30 days, including the report date. |
+| DAU/MAU | Daily active users divided by trailing 30-day active users. |
+| New active users | Users whose first-ever recorded activity falls on the report date. |
+| Returning active users | DAU minus new active users. |
+| Activation rate | Share of users registered in the selected range with a visit by the range end. Not a fixed-horizon conversion metric. |
+| Visit share | Recorded visits for a navigation source or category divided by the total visits. |
+
+The date spine preserves days with zero activity. Rolling distinct user
+counts must not be calculated by summing DAU. The early rolling windows
+use all available recorded history; they may be incomplete on real data
+when earlier history is missing. The 7-day DAU average uses up to seven
+report dates, so its early values may have fewer observations.
+
+Category reports use separate visit and review aggregates to avoid a
+many-to-many join multiplying counts. Unique users can overlap across
+categories; category-level distinct users are not additive. Average
+rating is NULL for categories with no reviews. Review counts are not
+a user-level conversion funnel.
+
+All results come from a synthetic dataset. Findings demonstrate the
+analysis process, not actual market behavior.
