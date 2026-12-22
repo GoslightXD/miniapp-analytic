@@ -20,7 +20,7 @@ SELECT
     COUNT(DISTINCT user_id) AS identified_users,
     ROUND(100.0 * COUNT(user_id) / NULLIF(COUNT(*), 0), 2)
         AS identification_rate_pct,
-    COUNT(*) FILTER (WHERE NULLIF(BTRIM(source), '') IS NULL)
+    COUNT(*) FILTER (WHERE NULLIF(BTRIM(source), '') IS NULL OR source = 'unknown')
         AS missing_sources
 FROM visits;
 
