@@ -57,9 +57,41 @@ This is a breaking change for clients that call the endpoint without
 authentication. The Telegram authentication router is now registered.
 
 The next stage is a separately labelled synthetic dataset, followed by
-SQL metrics. Review identity and timestamp issues remain open.
+SQL metrics. Review identity remains open.
 
 Run the service-level unit tests in the configured Python environment:
+
+```powershell
+python -m unittest discover -s tests -p "test_*.py" -v
+```
+
+## Stage 3: Synthetic dataset
+
+This dataset is simulated, not real Telegram traffic. It uses six categories,
+60 fictional apps, 1,200 registered users and 90 days ending 2026-12-20
+by default. The fixed random seed makes the data reproducible. Different
+engagement levels, repeat activity, category preference and navigation
+sources are simulated assumptions, not business findings.
+
+Review timestamps have been migrated to PostgreSQL timestamptz.
+The original anonymous author model remains unchanged.
+
+Create a separate database named miniapp_analytics_demo to avoid mixing
+synthetic records with other data:
+
+```powershell
+docker compose exec db createdb -U miniapp miniapp_analytics_demo
+$env:DATABASE_URL = "postgresql+asyncpg://miniapp:miniapp@localhost:5432/miniapp_analytics_demo"
+python -m alembic upgrade head
+python -m scripts.seed_analytics --preview
+python -m scripts.seed_analytics
+Get-Content -Raw analytics/sql/data_quality.sql | docker compose exec -T db psql -U miniapp -d miniapp_analytics_demo -v ON_ERROR_STOP=1
+Remove-Item Env:DATABASE_URL
+```
+
+The seeder refuses other database names and non-empty application tables.
+A failed insertion is rolled back. It does not truncate or delete records.
+Use the demo database for subsequent analytics.
 
 ```powershell
 python -m unittest discover -s tests -p "test_*.py" -v
