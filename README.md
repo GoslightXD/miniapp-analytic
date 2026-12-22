@@ -1,5 +1,7 @@
 # MiniApp Analytics
 
+**[Open the interactive dashboard](https://goslightxd.github.io/miniapp-analytic/)**
+
 **Does a growing daily audience mean users are more likely to return?**
 
 This case study follows a Telegram app catalog from visit tracking in FastAPI
